@@ -10,6 +10,11 @@ directory named by MAKEFUN_OUTPUT_DIR (or MAKEFUN_OUT), defaulting to
 
 import os
 
+# The sealed gate scores /output/entry.txt valid only when it is UTF-8 text
+# of 1 to 180 characters, not only white space. The program enforces that
+# gate itself and refuses to write an entry that could never be judged.
+MAX_CHARS = 180
+
 LINE = (
     "My smart speaker misheard 'standup' as a workout command and has had "
     "me doing squats since 8 a.m., so I have technically been standing up "
@@ -18,6 +23,10 @@ LINE = (
 
 
 def main() -> int:
+    if not LINE.strip() or len(LINE) > MAX_CHARS:
+        raise SystemExit(
+            f"entry is {len(LINE)} characters; the gate needs 1-{MAX_CHARS}"
+        )
     out_dir = (
         os.environ.get("MAKEFUN_OUTPUT_DIR")
         or os.environ.get("MAKEFUN_OUT")
